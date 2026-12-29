@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from ollama import chat
 import os
 from fastapi import FastAPI, HTTPException
 from ollama import chat, ResponseError
