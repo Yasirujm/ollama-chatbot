@@ -3,8 +3,17 @@ from pydantic import BaseModel
 import os
 from fastapi import FastAPI, HTTPException
 from ollama import chat, ResponseError
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 MODEL_NAME = os.getenv("CHAT_MODEL", "qwen3:8b")
 
 class ChatRequest(BaseModel):
