@@ -5,16 +5,35 @@ import { useState } from "react";
 export default function Home() {
   const [input, setInput] = useState("");
   const [reply, setReply] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSend(){
-    const response = await fetch ("http://localhost:8000/chat",{
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ message: input}),
-    });
-    const data = await response.json();
-    setReply(data.reply);
-    setInput("");
+    if(!input.trim()) return;
+
+    setLoading(true);
+    setError("");
+    setReply("");
+
+    try{
+      const response = await fetch ("http://localhost:8000/chat",{
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ message: input}),
+      });
+
+      const data = await response.json();
+      if(!response.ok){
+        setError(data.detail);
+        return;
+      }
+      setReply(data.reply);
+      setInput("");
+    } catch {
+      setError("Cannot reach the backend. Check whether it is running.")
+    } finally {
+      setLoading(false);
+    } 
   }
 
   return (
@@ -28,12 +47,13 @@ export default function Home() {
         value={input}
         onChange={(e) => setInput(e.target.value)} />
 
-        <button className = "rounded bg-blue-600 px-4 py-2 text-white"
-        onClick={handleSend}>
-          Send
+        <button className = "rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+        onClick={handleSend} disabled = {loading}>
+          {loading ? "Thinking..." : "Send"}
         </button>
       </div>
 
+      {error && <p className="mt-4 text-red-500">{error}</p>}
       <p className = "mt-4 whitespace-pre-wrap">{reply}</p>
     </main>
   );
