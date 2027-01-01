@@ -12,9 +12,10 @@ export default function Home() {
   async function handleSend(e: React.FormEvent){
     e.preventDefault();
     const text = input.trim();
-    if(!text || input.trim()) return;
+    if(!text || loading) return;
 
-    setMessages((prev) => [...prev, {role: "user", content: text}]);
+    const newMessages: Message[] = [...messages, {role: "user", content:text}];
+    setMessages(newMessages);
     setInput("");
     setLoading(true);
     setError("");
@@ -23,7 +24,7 @@ export default function Home() {
       const response = await fetch ("http://localhost:8000/chat",{
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ message: text}),
+        body: JSON.stringify({messages: newMessages}),
       });
 
       const data = await response.json();
